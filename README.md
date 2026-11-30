@@ -13,6 +13,11 @@ App web para llevar la cuenta de calorías, proteína, carbohidratos y grasa de 
 - Progreso semanal/mensual de proteína y registro de peso.
 - Funciona sin internet y se instala en el celular como app.
 - Los datos se guardan solo en el celular (con respaldo en archivo).
+- Registro por foto: reconoce los alimentos del plato y estima porciones (usa una clave gratuita de Google AI Studio).
+- Registro por texto o dictado.
+- Ideas de comidas con lo que hay en la cocina.
+- Escáner de código de barras (Open Food Facts) y lectura de la tabla nutricional con foto.
+- Registro de agua y recordatorios en Google Calendar.
 
 ## Usarla
 
@@ -21,9 +26,3 @@ Abrir https://lewishubner.github.io/mikuy/ en el celular y elegir "Agregar a la 
 ## Notas
 
 Los valores nutricionales son aproximados (referencias USDA y Tabla Peruana de Composición de Alimentos del INS-CENAN). Los platos peruanos son estimaciones de una porción casera.
-
-## Pendiente
-
-- Registro por foto
-- Registro por texto o voz
-- Ideas de comidas con lo que hay en la cocina

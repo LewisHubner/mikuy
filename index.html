@@ -129,7 +129,17 @@ textarea.input{height:110px;padding:12px 14px;resize:vertical}
 .x{width:32px;height:38px;border:0;background:transparent;color:var(--muted);font-size:22px;flex:none;margin:-4px -6px 0 0}
 .grams{display:block;margin:8px auto 0;border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;text-decoration:underline;min-height:28px}
 .missing{width:100%;height:50px;border-radius:25px;border:2px dashed #D9C3A3;background:transparent;font-weight:700;font-size:15px;color:var(--olive);margin-top:2px}
-@media (prefers-reduced-motion:reduce){.sticker,.fcard,.mascot{animation:none}}
+@media (prefers-reduced-motion:reduce){.sticker,.fcard,.mascot,.scanline{animation:none}}
+.scanbox{position:relative;margin-top:12px;border-radius:24px;overflow:hidden;background:#1C1712;aspect-ratio:4/3}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanline{position:absolute;left:12%;right:12%;top:50%;height:3px;border-radius:2px;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:28%}to{top:72%}}
+.water{margin-top:12px}
+.glasses{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:2px;margin-top:10px}
+.glass{width:100%;height:44px;border:0;background:transparent;display:grid;place-items:center;border-radius:12px;transition:transform .12s}
+.glass:active{transform:scale(.88)}
+.nudge{margin-top:12px;gap:12px;background:#FFF8E8;border:2px solid var(--sel-line)}
+.remrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .step{display:flex;align-items:center;background:var(--soft);border-radius:14px;flex:none}
 .step button{width:40px;height:44px;border:0;background:transparent;font-size:20px;font-weight:700}
 .step span{min-width:52px;text-align:center;font-weight:700;font-size:14px}
@@ -433,7 +443,9 @@ function renderHoy() {
       <div><div class="row lbl" style="gap:6px"><span class="dot" style="background:${col}"></span>${n}</div><b>${r0(v)}<small> / ${t} g</small></b></div>`).join('')}
     </div>
   </section>
+  ${nudgeCard()}
   ${tip ? `<div class="card tip"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19zM5 19l7-7"/></svg></span><div style="font-size:14px">${tip} <button class="linkbtn" id="tocook">Ideas con lo que tengo</button></div></div>` : ''}
+  ${waterCard()}
   ${MEALS.map(([k, name]) => {
     const items = list.filter((e) => e.meal === k), st = sum(items);
     return `<section class="meal" aria-label="${name}">
@@ -449,6 +461,8 @@ function renderHoy() {
   document.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => go('buscar', { meal: b.dataset.add }));
   document.querySelectorAll('[data-entry]').forEach((b) => b.onclick = () => openEntry(b.dataset.entry));
   if ($('#tocook')) $('#tocook').onclick = () => go('cocina');
+  bindWater();
+  if ($('#nudgego')) $('#nudgego').onclick = (e) => { meal = e.currentTarget.dataset.nm; openCamera(); };
 }
 
 function tipFor(T, tot) {
@@ -472,8 +486,9 @@ function renderBuscar() {
   $('#app').innerHTML = `
   <div class="row"><button class="icon-btn" id="back" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:28px">Agregar comida</h1></div>
   <div class="chips" style="margin-top:14px" role="group" aria-label="Comida">${MEALS.map(([k, n]) => `<button class="chip" data-meal="${k}" aria-pressed="${k === meal}">${n}</button>`).join('')}</div>
-  <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  <div class="row" style="margin-top:14px;gap:8px"><label class="search" style="margin:0;flex:1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <input id="q" type="search" placeholder="Busca: pollo, arroz, lomo saltado…" aria-label="Buscar alimento" value="${esc(q)}" autocomplete="off"></label>
+  <button class="icon-btn" id="scan" aria-label="Escanear código de barras" style="width:54px;height:54px;border-radius:18px;background:var(--bark);color:var(--bark-ink)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></button></div>
   <div class="chips" style="margin-top:10px" role="group" aria-label="Filtro">${[['todo', 'Todo'], ['plato', 'Platos peruanos'], ['recientes', 'Recientes'], ['mios', 'Mis alimentos']].map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join('')}</div>
   <div id="results"></div>
   <button class="btn btn-soft wide" id="newfood" style="margin-top:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crear alimento propio</button>`;
@@ -482,6 +497,7 @@ function renderBuscar() {
   document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b)); results(); });
   $('#q').oninput = (e) => { q = e.target.value; results(); };
   $('#newfood').onclick = () => openNewFood();
+  $('#scan').onclick = openScanner;
   results();
 }
 function results() {
@@ -750,6 +766,7 @@ function renderAjustes() {
   </div>
   ${profileForm(false)}
   ${aiSettings()}
+  ${remSettings()}
   <h2 style="margin-top:28px">Tus datos guardados</h2>
   <p class="sub" style="margin:6px 0 0">Todo se guarda solo en este celular. Haz un respaldo de vez en cuando.</p>
   <div class="grid2" style="margin-top:12px">
@@ -760,6 +777,7 @@ function renderAjustes() {
   <p class="sub" style="margin-top:22px;font-size:12px">Los valores nutricionales son aproximados (referencias USDA y Tabla Peruana INS-CENAN); los platos peruanos son estimaciones de una porción casera. Las metas son una guía general, no reemplazan a un nutricionista.</p>`;
   bindProfile(false);
   bindAiSettings();
+  bindRem();
   $('#edit-t').onclick = openTargets;
   $('#exp').onclick = openExport;
   $('#imp').onclick = openImport;
@@ -959,6 +977,7 @@ function openCamera() {
       <label class="btn btn-main wide" style="cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto del plato<input type="file" accept="image/*" capture="environment" id="cam" hidden></label>
       <label class="btn btn-soft wide" style="cursor:pointer">Elegir foto de la galería<input type="file" accept="image/*" id="gal" hidden></label>
       <button class="btn btn-soft wide" id="totext">Escribir o dictar lo que comí</button>
+      <button class="btn btn-soft wide" id="toscan">Escanear código de barras</button>
       <button class="btn btn-soft wide" id="tococina">¿Qué cocino con lo que tengo?</button>
     </div>
     <p class="sub" style="margin:14px 2px 0">Consejo: toma la foto desde arriba, con buena luz, y deja un tenedor al lado como referencia.</p>`,
@@ -967,6 +986,7 @@ function openCamera() {
     $('#cam').onchange = onFile; $('#gal').onchange = onFile;
     $('#totext').onclick = () => openTextSheet(false);
     $('#tococina').onclick = () => { closeSheet(); go('cocina'); };
+    $('#toscan').onclick = openScanner;
   });
 }
 
@@ -1144,6 +1164,145 @@ function bindAiSettings() {
     try { const m = await pickModels(); toast(m.length ? '¡Funciona! Ya puedes usar la foto' : 'La clave funciona, pero no encontré modelos'); }
     catch (e) { aiError(e); }
   };
+}
+
+// ---------- Código de barras (Open Food Facts + IA para la etiqueta) ----------
+let scanStop = null;
+const _closeSheet = closeSheet;
+closeSheet = function () { if (scanStop) { scanStop(); scanStop = null; } _closeSheet(); };
+const _busy = busy;
+busy = function (t) { if (scanStop) { scanStop(); scanStop = null; } _busy(t); };
+
+function openScanner() {
+  const live = 'BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  sheet(`<h2 style="font-size:22px">Escanear producto</h2>
+    ${live ? `<div class="scanbox"><video id="scanv" playsinline muted></video><div class="scanline"></div></div><p class="sub" id="scanmsg" style="margin:8px 2px 0;text-align:center">Apunta al código de barras del envase</p>`
+    : `<p class="sub" style="margin:6px 0 0">Tu navegador no lee códigos con la cámara en vivo. Escribe el número de abajo del código o usa la foto de la etiqueta.</p>`}
+    <div class="field"><label for="bc">Número del código</label><div class="row"><input class="input" id="bc" inputmode="numeric" placeholder="Ej.: 7751271011453"><button class="btn btn-soft" id="bcgo" style="flex:none">Buscar</button></div></div>
+    <label class="btn btn-soft wide" style="margin-top:12px;cursor:pointer">Foto de la tabla nutricional (IA)<input type="file" accept="image/*" capture="environment" id="lbl" hidden></label>`,
+  async () => {
+    $('#bcgo').onclick = () => { const c = $('#bc').value.replace(/\D/g, ''); if (c.length < 6) { toast('Revisa el número'); return; } lookupBarcode(c); };
+    $('#lbl').onchange = (e) => { const f = e.target.files[0]; if (f) readLabel(f, ''); };
+    if (!live) return;
+    try {
+      const fmts = await BarcodeDetector.getSupportedFormats();
+      const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'].filter((x) => fmts.includes(x)) });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const v = $('#scanv'); v.srcObject = stream; await v.play();
+      let on = true, t;
+      scanStop = () => { on = false; clearTimeout(t); stream.getTracks().forEach((x) => x.stop()); };
+      const tick = async () => {
+        if (!on) return;
+        try { const r = await det.detect(v); if (r.length) { const c = r[0].rawValue; if (navigator.vibrate) navigator.vibrate(60); closeSheet(); lookupBarcode(c); return; } } catch (e) {}
+        t = setTimeout(tick, 250);
+      };
+      tick();
+    } catch (e) { const m = $('#scanmsg'); if (m) m.textContent = 'No pude abrir la cámara. Escribe el número o usa la foto de la etiqueta.'; }
+  });
+}
+
+async function lookupBarcode(code) {
+  const mine = S.custom.find((f) => f.barcode === code);
+  if (mine) { closeSheet(); openFood(mine.id); return; }
+  busy('Buscando el producto…');
+  try {
+    if (!navigator.onLine) throw new Error('offline');
+    const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size');
+    const j = r.ok ? await r.json() : {};
+    const p = j.product, n = p && p.nutriments;
+    const kcal = n && (n['energy-kcal_100g'] != null ? +n['energy-kcal_100g'] : n['energy_100g'] != null ? +n['energy_100g'] / 4.184 : NaN);
+    if (!p || !(kcal >= 0)) { closeSheet(); notFound(code); return; }
+    const name = ((p.product_name_es || p.product_name || 'Producto') + (p.brands ? ' · ' + String(p.brands).split(',')[0] : '')).slice(0, 60);
+    const sq = +p.serving_quantity;
+    const f = { id: 'bar-' + code, barcode: code, name, cat: 'mio', mine: true, kcal: r1(kcal), p: r1(+n.proteins_100g || 0), c: r1(+n.carbohydrates_100g || 0), f: r1(+n.fat_100g || 0),
+      portions: (sq > 0 ? [{ label: '1 porción', g: r1(sq) }] : []).concat([{ label: '100 g', g: 100 }]) };
+    S.custom = [f].concat(S.custom.filter((x) => x.id !== f.id)); save();
+    closeSheet(); openFood(f.id);
+  } catch (e) { closeSheet(); if (e.message === 'offline') toast('Necesitas internet para buscar el producto'); else notFound(code); }
+}
+
+function notFound(code) {
+  sheet(`<h2 style="font-size:22px">No encontré ese producto</h2>
+    <p style="margin:8px 0 0">Muchos productos peruanos aún no están en la base mundial. Toma una foto de su <b>tabla nutricional</b> y la leo por ti.</p>
+    <label class="btn btn-main wide" style="margin-top:16px;cursor:pointer">Foto de la tabla nutricional<input type="file" accept="image/*" capture="environment" id="lbl2" hidden></label>
+    <button class="btn btn-soft wide" id="manual" style="margin-top:10px">Escribir los datos yo</button>`,
+  () => { $('#lbl2').onchange = (e) => { const f = e.target.files[0]; if (f) readLabel(f, code); }; $('#manual').onclick = () => { closeSheet(); openNewFood(); }; });
+}
+
+async function readLabel(file, code) {
+  if (needKey()) return;
+  busy('Leyendo la etiqueta…');
+  try {
+    const img = await shrink(file, 1280, 0.85);
+    const j = await askGemini([{ text: `Lee la tabla de información nutricional de este envase. Responde SOLO JSON:
+{"nombre": "producto y marca", "porcion_gramos": 0, "porcion_texto": "1 vaso", "por_100g": {"kcal": 0, "proteina": 0, "carbohidratos": 0, "grasa": 0}, "codigo": "dígitos del código de barras si se ve, si no vacío"}
+Si la tabla solo da valores por porción, conviértelos a 100 g. Si es un líquido, trata ml como gramos. Si no hay tabla legible, devuelve {"error": "no se ve la tabla"}.` }, { inline_data: { mime_type: 'image/jpeg', data: img.split(',')[1] } }]);
+    if (j.error || !j.por_100g) throw new Error('vacio');
+    const c100 = j.por_100g, bc = code || String(j.codigo || '').replace(/\D/g, '');
+    const sq = +j.porcion_gramos;
+    const f = { id: 'lbl-' + uid(), barcode: bc || undefined, name: String(j.nombre || 'Producto').slice(0, 60), cat: 'mio', mine: true,
+      kcal: r1(+c100.kcal || 0), p: r1(+c100.proteina || 0), c: r1(+c100.carbohidratos || 0), f: r1(+c100.grasa || 0),
+      portions: (sq > 0 ? [{ label: String(j.porcion_texto || '1 porción').slice(0, 20), g: r1(sq) }] : []).concat([{ label: '100 g', g: 100 }]) };
+    S.custom.unshift(f); save();
+    closeSheet(); toast('Guardado en Mis alimentos'); openFood(f.id);
+  } catch (e) { closeSheet(); if (e.message === 'vacio') toast('No pude leer la tabla. Toma la foto más de cerca y con luz.'); else aiError(e); }
+}
+
+// ---------- Agua ----------
+S.water = S.water || {};
+const waterGoal = () => Math.min(4000, Math.max(1500, Math.round((S.profile ? S.profile.weight : 70) * 35 / 250) * 250));
+function waterCard() {
+  const ml = S.water[day] || 0, goal = waterGoal(), n = goal / 250, full = Math.round(ml / 250);
+  const L = (x) => String(r1(x / 1000)).replace('.', ',');
+  return `<section class="card water" aria-label="Agua">
+    <div class="row between"><span style="font-weight:700">Agua</span><span class="sub"><b style="color:var(--ink)">${L(ml)}</b> / ${L(goal)} L</span></div>
+    <div class="glasses">${Array.from({ length: Math.max(n, full) }, (_, i) => `<button class="glass ${i < full ? 'on' : ''}" data-gl="${i}" aria-label="${i < full ? 'Quitar vaso ' + (i + 1) : 'Tomé el vaso ' + (i + 1)}"><svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><path d="M3 3h18l-2.2 22.5a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="${i < full ? '#9CC8E8' : 'none'}" stroke="${i < full ? '#3F6470' : '#C9B79A'}" stroke-width="2" stroke-linejoin="round"/></svg></button>`).join('')}</div>
+    <div class="sub" style="font-size:12px;margin-top:6px">${ml >= goal ? '¡Meta de agua cumplida!' : 'Toca un vaso cada vez que tomes uno (250 ml).'}</div>
+  </section>`;
+}
+function bindWater() {
+  document.querySelectorAll('[data-gl]').forEach((b) => b.onclick = () => {
+    const i = +b.dataset.gl, full = Math.round((S.water[day] || 0) / 250);
+    S.water[day] = (i < full ? i : i + 1) * 250; save();
+    const box = document.querySelector('.water'); box.outerHTML = waterCard(); bindWater();
+  });
+}
+
+// ---------- Recordatorios ----------
+S.rem = S.rem || { desayuno: '08:00', almuerzo: '13:00', cena: '19:30' };
+function missedMeal() {
+  if (day !== today()) return null;
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), list = S.log[day] || [];
+  const due = MEALS.filter(([k]) => S.rem[k]).filter(([k]) => { const [h, m] = S.rem[k].split(':').map(Number); return mins > h * 60 + m + 90 && !list.some((e) => e.meal === k); });
+  return due.length ? due[due.length - 1] : null;
+}
+function nudgeCard() {
+  const m = missedMeal(); if (!m) return '';
+  const q = { desayuno: '¿Ya desayunaste?', almuerzo: '¿Ya almorzaste?', cena: '¿Ya cenaste?' }[m[0]];
+  return `<div class="card nudge row"><span class="mascot" style="width:44px;height:44px;border-radius:14px">${MASCOT.replace(/40/g, '32')}</span><div style="flex:1"><b>${q}</b><div class="sub" style="font-size:13px">Regístralo antes de que se te olvide.</div></div><button class="btn btn-main" id="nudgego" style="height:44px;padding:0 14px;font-size:14px" data-nm="${m[0]}">Foto</button></div>`;
+}
+function calLink(meal, time) {
+  const [h, m] = time.split(':').map(Number), d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, m, 0, 0);
+  const z = (n) => String(n).padStart(2, '0'), f = (x) => x.getFullYear() + z(x.getMonth() + 1) + z(x.getDate()) + 'T' + z(x.getHours()) + z(x.getMinutes()) + '00';
+  const e = new Date(d.getTime() + 10 * 60000), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Lima';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Mikuy: registra tu ' + meal) +
+    '&details=' + encodeURIComponent('Abre Mikuy y toma una foto de tu ' + meal + '.\n' + location.href.split('#')[0]) +
+    '&dates=' + f(d) + '/' + f(e) + '&ctz=' + encodeURIComponent(tz) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY');
+}
+function remSettings() {
+  return `<h2 style="margin-top:28px">Recordatorios</h2>
+  <p class="sub" style="margin:6px 0 0">Elige tus horas. Mikuy te avisará dentro de la app si olvidas registrar una comida, y puedes crear alarmas diarias en tu Google Calendar.</p>
+  ${[['desayuno', 'Desayuno'], ['almuerzo', 'Almuerzo'], ['cena', 'Cena']].map(([k, n]) => `<div class="remrow">
+    <label for="rem-${k}" style="font-weight:700;flex:1">${n}</label>
+    <input class="input" type="time" id="rem-${k}" value="${S.rem[k] || ''}" style="width:136px;flex:none;font-size:15px;padding:0 8px">
+    <a class="btn btn-soft" id="cal-${k}" href="${calLink(n.toLowerCase(), S.rem[k] || '08:00')}" target="_blank" rel="noopener" style="height:50px;padding:0 10px;font-size:13px;text-decoration:none;flex:none">+ Calendar</a></div>`).join('')}
+  <p class="sub" style="margin:8px 2px 0;font-size:12px">En Calendar toca <b>Guardar</b>: se repetirá todos los días con notificación.</p>`;
+}
+function bindRem() {
+  ['desayuno', 'almuerzo', 'cena'].forEach((k) => {
+    const el = $('#rem-' + k); if (!el) return;
+    el.onchange = () => { S.rem[k] = el.value; save(); $('#cal-' + k).href = calLink(k, el.value || '08:00'); };
+  });
 }
 
 render();
