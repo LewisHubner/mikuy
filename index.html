@@ -26,7 +26,7 @@ body{color:var(--ink);font:500 16px/1.45 Quicksand,system-ui,sans-serif;overflow
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--olive);outline-offset:2px}
-#app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 180px)}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 120px)}
 h1{margin:0;font-weight:700;font-size:36px;line-height:1.05;letter-spacing:-.01em}
 h2{margin:0;font-weight:700;font-size:20px}
 .sub{font-size:14px;color:var(--muted)}
@@ -39,7 +39,7 @@ h2{margin:0;font-weight:700;font-size:20px}
 .btn-soft{background:var(--soft);color:var(--ink)}
 .btn-ghost{background:transparent;color:var(--danger)}
 .wide{width:100%}
-.chip{height:40px;padding:0 14px;border-radius:20px;border:2px solid transparent;background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;border:2px solid transparent;background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel-line)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .dot{width:9px;height:9px;border-radius:5px;display:inline-block;flex:none}
@@ -70,7 +70,7 @@ h2{margin:0;font-weight:700;font-size:20px}
 .plus{width:40px;height:40px;border-radius:20px;background:var(--lime-soft);color:var(--olive);display:grid;place-items:center;flex:none;font-size:22px;font-weight:700}
 .tag{display:inline-block;white-space:nowrap;flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--lime-soft);color:var(--olive)}
 .tag.est{background:#FBE1CC;color:var(--f-t)}
-nav.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);width:min(448px,calc(100% - 32px));height:68px;background:var(--card);border-radius:34px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 8px 24px rgba(70,40,15,.12);z-index:5}
+nav.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(448px,calc(100% - 32px));height:68px;background:var(--card);border-radius:34px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 8px 24px rgba(70,40,15,.12);z-index:5}
 nav.bar button{width:52px;height:52px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:26px}
 nav.bar button[aria-current=page]{color:var(--ink);background:var(--soft)}
 nav.bar .fab{width:64px;height:64px;margin-top:-30px;border-radius:32px;background:var(--lime);color:var(--lime-ink);box-shadow:0 8px 20px rgba(150,175,40,.4)}
@@ -116,7 +116,7 @@ textarea.input{height:110px;padding:12px 14px;resize:vertical}
 // Base de alimentos de Mikuy — valores por 100 g (o 100 ml).
 // Alimentos simples: valores de referencia aproximados (tablas USDA / Tabla Peruana INS-CENAN).
 // Platos peruanos: estimaciones de una porción casera típica; varían según la receta.
-// Formato: [id, nombre, grupo, kcal, proteína, carbos, grasa, "porción:gramos|porción:gramos"]
+// Formato: [id, nombre, grupo, kcal, proteína, carbos, grasa, "porción:gramos|porción:gramos", comidas]
 // grupo: p = proteína, c = carbohidrato, g = grasa, v = verdura, b = bebida, plato = plato peruano
 const FOOD_ROWS = [
   // Proteínas
@@ -212,41 +212,83 @@ const FOOD_ROWS = [
   ['chicha', 'Chicha morada', 'b', 55, 0.2, 13, 0, '1 vaso:250'],
   ['gaseosa', 'Gaseosa regular', 'b', 42, 0, 10.6, 0, '1 vaso:250|1 botella:500'],
   ['jugo-naranja', 'Jugo de naranja natural', 'b', 45, 0.7, 10.4, 0.2, '1 vaso:250'],
-  ['emoliente', 'Emoliente con azúcar', 'b', 40, 0.3, 10, 0, '1 vaso:250'],
-  // Platos peruanos (estimados)
-  ['lomo-saltado', 'Lomo saltado con arroz', 'plato', 167, 8.9, 18.9, 5.8, '1 plato:450|½ plato:225'],
-  ['aji-gallina', 'Ají de gallina con arroz', 'plato', 156, 7.1, 16.7, 6.7, '1 plato:450|½ plato:225'],
-  ['arroz-pollo', 'Arroz con pollo', 'plato', 151, 7.8, 18.9, 4.4, '1 plato:450|½ plato:225'],
-  ['ceviche', 'Ceviche de pescado (con camote y choclo)', 'plato', 105, 10, 11.3, 1.5, '1 plato:400'],
-  ['pollo-brasa', 'Pollo a la brasa ¼ con papas', 'plato', 200, 10, 13.6, 11.3, '1 plato:550'],
-  ['seco-frejoles', 'Seco de res con frejoles y arroz', 'plato', 170, 9, 19, 6, '1 plato:500'],
-  ['tallarines-rojos', 'Tallarines rojos con pollo', 'plato', 144, 7.1, 18.9, 4, '1 plato:450'],
-  ['tallarin-saltado', 'Tallarín saltado', 'plato', 151, 6.7, 17.8, 5.6, '1 plato:450'],
-  ['causa', 'Causa rellena de pollo', 'plato', 160, 6, 18, 7.2, '1 porción:250'],
-  ['huancaina', 'Papa a la huancaína', 'plato', 150, 4, 13.3, 9, '1 porción:300'],
-  ['chaufa', 'Arroz chaufa', 'plato', 163, 6.3, 21.3, 5.5, '1 plato:400'],
-  ['pachamanca', 'Pachamanca', 'plato', 160, 10, 14, 7, '1 porción:500'],
-  ['caldo-gallina', 'Caldo de gallina', 'plato', 75, 5, 5.8, 3.3, '1 plato:600'],
-  ['juane', 'Juane', 'plato', 175, 7.5, 20, 7, '1 juane:400'],
-  ['tamal', 'Tamal', 'plato', 200, 6, 17.5, 11.5, '1 tamal:200'],
-  ['salchipapa', 'Salchipapa', 'plato', 243, 6.3, 21.4, 14.9, '1 porción:350'],
-  ['anticuchos', 'Anticuchos con papa', 'plato', 150, 11.7, 10, 6.7, '1 porción:300'],
-  ['pan-chicharron', 'Pan con chicharrón', 'plato', 260, 10, 22, 14, '1 sánguche:250'],
-  ['pan-palta', 'Pan con palta', 'plato', 209, 4.7, 28, 9.4, '1 pan:85'],
-  ['pan-huevo', 'Pan con huevo frito', 'plato', 232, 11.9, 24.7, 9.1, '1 pan:81'],
-  ['pan-queso', 'Pan con queso fresco', 'plato', 287, 11.6, 39, 9.6, '1 pan:65'],
-  ['quinua-leche', 'Quinua con leche', 'plato', 80, 2.4, 12.8, 2, '1 taza:250'],
-  ['avena-leche', 'Avena con leche', 'plato', 110, 4.2, 16.6, 2.9, '1 taza:250'],
-  ['mazamorra', 'Mazamorra morada', 'plato', 110, 0.5, 27, 0.2, '1 taza:200'],
-  ['arroz-leche', 'Arroz con leche', 'plato', 150, 3.5, 27, 3, '1 taza:200'],
+  // Platos peruanos (estimados para una porción casera; d = desayuno, a = almuerzo, c = cena, s = snacks)
+  ['pan-palta', 'Pan con palta', 'plato', 209.4, 4.7, 28.2, 9.4, '1 pan:85', 'd,s'],
+  ['pan-huevo', 'Pan con huevo frito', 'plato', 232.1, 11.9, 24.7, 9.1, '1 pan:81', 'd,s'],
+  ['pan-queso', 'Pan con queso fresco', 'plato', 287.7, 11.5, 38.5, 9.5, '1 pan:65', 'd,s'],
+  ['pan-pollo', 'Pan con pollo', 'plato', 236.4, 15.5, 23.6, 8.2, '1 pan:110', 'd,s'],
+  ['pan-chicharron', 'Pan con chicharrón (con camote)', 'plato', 260.0, 10.0, 22.0, 14.0, '1 sánguche:250', 'd'],
+  ['pan-tortilla', 'Pan con tortilla de verduras', 'plato', 233.3, 9.2, 23.3, 10.8, '1 pan:120', 'd'],
+  ['butifarra', 'Butifarra', 'plato', 253.3, 10.0, 21.3, 14.0, '1 sánguche:150', 'd,s'],
+  ['tamal', 'Tamal', 'plato', 200.0, 6.0, 17.5, 11.5, '1 tamal:200', 'd'],
+  ['humita', 'Humita', 'plato', 200.0, 4.0, 26.7, 8.7, '1 humita:150', 'd,s'],
+  ['quinua-leche', 'Quinua con leche', 'plato', 80.0, 2.4, 12.8, 2.0, '1 taza:250', 'd'],
+  ['avena-leche', 'Avena con leche', 'plato', 110.0, 4.2, 16.6, 2.9, '1 taza:250', 'd'],
+  ['maca-leche', 'Maca con leche', 'plato', 88.0, 3.2, 12.8, 2.8, '1 taza:250', 'd'],
+  ['emoliente', 'Emoliente con azúcar', 'plato', 40.0, 0.3, 10.0, 0.0, '1 vaso:250', 'd,s'],
+  ['jugo-papaya', 'Jugo de papaya', 'plato', 46.7, 0.4, 11.3, 0.1, '1 vaso:300', 'd'],
+  ['chicharron-desayuno', 'Chicharrón con camote y sarza', 'plato', 233.3, 10.7, 15.0, 14.7, '1 plato:300|½ plato:150', 'd'],
+  ['lomo-saltado', 'Lomo saltado con arroz', 'plato', 167.1, 8.9, 18.9, 5.8, '1 plato:450|½ plato:225', 'a,c'],
+  ['aji-gallina', 'Ají de gallina con arroz', 'plato', 156.0, 7.1, 16.7, 6.7, '1 plato:450|½ plato:225', 'a,c'],
+  ['arroz-pollo', 'Arroz con pollo', 'plato', 151.1, 7.8, 18.9, 4.4, '1 plato:450|½ plato:225', 'a'],
+  ['ceviche', 'Ceviche de pescado (con camote y choclo)', 'plato', 105.0, 10.0, 11.2, 1.5, '1 plato:400|½ plato:200', 'a'],
+  ['pollo-brasa', 'Pollo a la brasa ¼ con papas', 'plato', 200.0, 10.0, 13.6, 11.3, '1 plato:550|½ plato:275', 'a,c'],
+  ['seco-frejoles', 'Seco de res con frejoles y arroz', 'plato', 170.0, 9.0, 19.0, 6.0, '1 plato:500|½ plato:250', 'a'],
+  ['tallarines-rojos', 'Tallarines rojos con pollo', 'plato', 144.0, 7.1, 18.9, 4.0, '1 plato:450|½ plato:225', 'a,c'],
+  ['tallarines-verdes', 'Tallarines verdes con bistec', 'plato', 173.3, 7.8, 17.8, 7.8, '1 plato:450|½ plato:225', 'a'],
+  ['tallarin-saltado', 'Tallarín saltado', 'plato', 151.1, 6.7, 17.8, 5.6, '1 plato:450|½ plato:225', 'a,c'],
+  ['causa', 'Causa rellena de pollo', 'plato', 160.0, 6.0, 18.0, 7.2, '1 porción:250', 'a,s'],
+  ['huancaina', 'Papa a la huancaína', 'plato', 150.0, 4.0, 13.3, 9.0, '1 porción:300', 'a,s'],
+  ['ocopa', 'Ocopa', 'plato', 140.0, 3.7, 13.3, 8.0, '1 porción:300', 'a,s'],
+  ['chaufa', 'Arroz chaufa', 'plato', 162.5, 6.2, 21.2, 5.5, '1 plato:400|½ plato:200', 'a,c'],
+  ['pachamanca', 'Pachamanca', 'plato', 160.0, 10.0, 14.0, 7.0, '1 porción:500', 'a'],
+  ['juane', 'Juane', 'plato', 175.0, 7.5, 20.0, 7.0, '1 juane:400', 'a'],
+  ['caigua-rellena', 'Caigua rellena con arroz', 'plato', 137.8, 5.8, 16.0, 5.3, '1 plato:450|½ plato:225', 'a,c'],
+  ['rocoto-relleno', 'Rocoto relleno con pastel de papa', 'plato', 175.0, 7.0, 13.8, 10.0, '1 plato:400|½ plato:200', 'a'],
+  ['papa-rellena', 'Papa rellena', 'plato', 190.0, 7.0, 20.0, 9.0, '1 unidad:200', 'a,s'],
+  ['olluquito', 'Olluquito con carne y arroz', 'plato', 133.3, 5.3, 18.9, 3.8, '1 plato:450|½ plato:225', 'a'],
+  ['carapulcra', 'Carapulcra con sopa seca', 'plato', 173.3, 7.1, 18.9, 7.6, '1 plato:450|½ plato:225', 'a'],
+  ['cau-cau', 'Cau cau con arroz', 'plato', 137.8, 5.8, 17.8, 4.4, '1 plato:450|½ plato:225', 'a'],
+  ['estofado', 'Estofado de pollo con arroz', 'plato', 142.2, 7.6, 17.8, 4.0, '1 plato:450|½ plato:225', 'a,c'],
+  ['adobo', 'Adobo de chancho con pan', 'plato', 175.0, 8.8, 10.0, 10.5, '1 plato:400|½ plato:200', 'a'],
+  ['picante-cuy', 'Picante de cuy con papas', 'plato', 166.7, 10.0, 11.1, 8.9, '1 plato:450|½ plato:225', 'a'],
+  ['locro', 'Locro de zapallo con arroz', 'plato', 124.4, 3.3, 18.9, 3.8, '1 plato:450|½ plato:225', 'a,c'],
+  ['menestra', 'Menestra con arroz y pollo', 'plato', 152.0, 8.4, 20.0, 3.6, '1 plato:500|½ plato:250', 'a'],
+  ['tacu-tacu', 'Tacu tacu con bistec', 'plato', 188.9, 8.4, 18.9, 8.4, '1 plato:450|½ plato:225', 'a'],
+  ['aguadito', 'Aguadito de pollo', 'plato', 90.0, 5.0, 11.0, 2.6, '1 plato:500|½ plato:250', 'a,c'],
+  ['chupe-camarones', 'Chupe de camarones', 'plato', 103.3, 5.8, 9.2, 4.7, '1 plato:600|½ plato:300', 'a'],
+  ['sancochado', 'Sancochado', 'plato', 107.7, 6.9, 10.8, 3.8, '1 plato:650|½ plato:325', 'a'],
+  ['arroz-mariscos', 'Arroz con mariscos', 'plato', 155.6, 7.1, 18.9, 5.3, '1 plato:450|½ plato:225', 'a'],
+  ['jalea', 'Jalea de pescado', 'plato', 225.0, 10.0, 17.5, 12.5, '1 porción:400', 'a'],
+  ['chicharron-pescado', 'Chicharrón de pescado con yuca', 'plato', 205.7, 10.0, 17.1, 10.3, '1 porción:350', 'a'],
+  ['escabeche', 'Escabeche de pescado con camote', 'plato', 137.5, 8.0, 11.2, 6.5, '1 plato:400|½ plato:200', 'a'],
+  ['anticuchos', 'Anticuchos con papa', 'plato', 150.0, 11.7, 10.0, 6.7, '1 porción:300', 'a,c,s'],
+  ['chanfainita', 'Chanfainita con arroz', 'plato', 128.9, 5.3, 17.8, 4.0, '1 plato:450|½ plato:225', 'a'],
+  ['pepian', 'Pepián de pavo con arroz', 'plato', 155.6, 7.1, 18.9, 5.6, '1 plato:450|½ plato:225', 'a'],
+  ['patasca', 'Patasca', 'plato', 91.7, 5.8, 7.5, 4.0, '1 plato:600|½ plato:300', 'a'],
+  ['llunca', 'Llunca kashki (sopa de trigo con gallina)', 'plato', 80.0, 4.7, 8.3, 3.0, '1 plato:600|½ plato:300', 'a,c'],
+  ['sopa-quinua', 'Sopa de quinua', 'plato', 60.0, 2.4, 8.0, 1.8, '1 plato:500|½ plato:250', 'a,c'],
+  ['sopa-criolla', 'Sopa criolla', 'plato', 90.0, 4.4, 8.0, 4.4, '1 plato:500|½ plato:250', 'c'],
+  ['dieta-pollo', 'Dieta de pollo', 'plato', 64.0, 4.4, 7.0, 1.8, '1 plato:500|½ plato:250', 'c'],
+  ['salchipapa', 'Salchipapa', 'plato', 242.9, 6.3, 21.4, 14.9, '1 porción:350', 'c,s'],
+  ['hamburguesa', 'Hamburguesa de carretilla', 'plato', 254.5, 10.0, 20.5, 14.5, '1 unidad:220', 'c,s'],
+  ['caldo-gallina', 'Caldo de gallina', 'plato', 75.0, 5.0, 5.8, 3.3, '1 plato:600|½ plato:300', 'd,a,c'],
+  ['pan-pollo-c', 'Sánguche de pollo deshilachado', 'plato', 233.3, 13.3, 21.3, 10.0, '1 sánguche:150', 'c,s'],
+  ['mazamorra', 'Mazamorra morada', 'plato', 110.0, 0.5, 27.0, 0.2, '1 taza:200', 's'],
+  ['arroz-leche', 'Arroz con leche', 'plato', 150.0, 3.5, 27.0, 3.0, '1 taza:200', 's'],
+  ['picarones', 'Picarones con miel', 'plato', 275.0, 3.0, 42.5, 10.0, '1 porción:200', 's'],
+  ['alfajor', 'Alfajor', 'plato', 450.0, 6.2, 65.0, 18.8, '1 unidad:40', 's'],
+  ['chocoteja', 'Chocoteja', 'plato', 500.0, 5.0, 66.7, 23.3, '1 unidad:30', 's'],
+  ['queque', 'Queque casero', 'plato', 383.3, 5.8, 53.3, 16.7, '1 tajada:60', 's'],
 ];
 
 </script>
 <script>
 {
 // ---------- Datos ----------
-const FOODS = FOOD_ROWS.map(([id, name, cat, kcal, p, c, f, por]) => ({
+const FOODS = FOOD_ROWS.map(([id, name, cat, kcal, p, c, f, por, ml]) => ({
   id, name, cat, kcal, p, c, f, est: cat === 'plato',
+  meals: (ml || '').split(',').filter(Boolean).map((x) => ({ d: 'desayuno', a: 'almuerzo', c: 'cena', s: 'snacks' }[x])),
   portions: por.split('|').map((s) => { const i = s.lastIndexOf(':'); return { label: s.slice(0, i), g: +s.slice(i + 1) }; })
 }));
 const MEALS = [['desayuno', 'Desayuno'], ['almuerzo', 'Almuerzo'], ['cena', 'Cena'], ['snacks', 'Snacks']];
@@ -392,7 +434,7 @@ function renderBuscar() {
   <div id="results"></div>
   <button class="btn btn-soft wide" id="newfood" style="margin-top:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crear alimento propio</button>`;
   $('#back').onclick = () => go('hoy');
-  document.querySelectorAll('[data-meal]').forEach((b) => b.onclick = () => { meal = b.dataset.meal; document.querySelectorAll('[data-meal]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  document.querySelectorAll('[data-meal]').forEach((b) => b.onclick = () => { meal = b.dataset.meal; document.querySelectorAll('[data-meal]').forEach((x) => x.setAttribute('aria-pressed', x === b)); results(); });
   document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', x === b)); results(); });
   $('#q').oninput = (e) => { q = e.target.value; results(); };
   $('#newfood').onclick = () => openNewFood();
@@ -400,7 +442,8 @@ function renderBuscar() {
 }
 function results() {
   let list = allFoods();
-  if (filter === 'plato') list = list.filter((f) => f.cat === 'plato');
+  const forMeal = (f) => f.cat === 'plato' && f.meals.includes(meal);
+  if (filter === 'plato') list = list.filter(forMeal);
   if (filter === 'mios') list = S.custom.slice();
   if (filter === 'recientes') list = S.recents.map(foodById).filter(Boolean);
   const nq = norm(q.trim());
@@ -410,14 +453,16 @@ function results() {
       .sort((a, b) => norm(a.name).indexOf(words[0]) - norm(b.name).indexOf(words[0]));
   } else if (filter === 'todo') {
     const rec = S.recents.map(foodById).filter(Boolean);
-    list = rec.concat(list.filter((f) => !S.recents.includes(f.id)));
+    const dishes = list.filter((f) => forMeal(f) && !S.recents.includes(f.id));
+    list = rec.concat(dishes, list.filter((f) => !S.recents.includes(f.id) && !forMeal(f)));
   }
   const box = $('#results');
   if (!list.length) {
-    box.innerHTML = `<div class="empty">${filter === 'mios' && !q ? 'Aún no creaste alimentos. Usa “Crear alimento propio” para productos envasados o recetas tuyas.' : filter === 'recientes' ? 'Aquí aparecerá lo que registres.' : 'No encontré “' + esc(q) + '”. Puedes crearlo con el botón de abajo.'}</div>`;
+    box.innerHTML = `<div class="empty">${filter === 'mios' && !q ? 'Aún no creaste alimentos. Usa “Crear alimento propio” para productos envasados o recetas tuyas.' : filter === 'recientes' ? 'Aquí aparecerá lo que registres.' : filter === 'plato' && !q ? 'Aún no hay platos para esta comida.' : 'No encontré “' + esc(q) + '”. Puedes crearlo con el botón de abajo.'}</div>`;
     return;
   }
-  box.innerHTML = `<div class="list">${list.slice(0, 60).map((f) => {
+  const head = filter === 'plato' && !nq ? `<p class="sub" style="margin:14px 6px 0">Platos peruanos para el ${esc(MEAL_NAME[meal].toLowerCase())}</p>` : '';
+  box.innerHTML = head + `<div class="list">${list.slice(0, 60).map((f) => {
     const p = f.portions[0], m = macrosFor(f, p.g);
     return `<button class="item" data-food="${esc(f.id)}"><div style="flex:1"><div class="n">${esc(f.name)}</div><div class="m">${esc(p.label)} · ${fmt(m.kcal)} kcal · P ${r0(m.p)} g${f.est ? ' · estimado' : ''}${f.mine ? ' · mío' : ''}</div></div><span class="plus" aria-hidden="true">+</span></button>`;
   }).join('')}</div>`;
@@ -496,16 +541,28 @@ function openEntry(eid) {
   });
 }
 
+const UNITS = [['plato', 400], ['taza', 250], ['vaso', 250], ['unidad', 100], ['porción', 150], ['tajada', 30], ['cucharada', 15], ['puñado', 30], ['paquete', 50]];
+function guessUnit(name) {
+  const n = norm(name);
+  const has = (...w) => w.some((x) => n.includes(x));
+  if (has('jugo', 'chicha', 'gaseosa', 'refresco', 'limonada', 'emoliente', 'batido', 'leche ', 'yogur', 'cerveza', 'agua')) return 'vaso';
+  if (has('mazamorra', 'arroz con leche', 'avena', 'quinua con', 'maca', 'cafe', 'te ', 'infusion', 'mate')) return 'taza';
+  if (has('pan ', 'pan con', 'sanguche', 'butifarra', 'tamal', 'humita', 'empanada', 'alfajor', 'galleta', 'huevo', 'fruta', 'platano', 'manzana', 'papa rellena')) return 'unidad';
+  if (has('queso', 'jamon', 'queque', 'torta', 'keke')) return 'tajada';
+  if (has('mani', 'cancha', 'nueces', 'almendra', 'pasas')) return 'puñado';
+  if (has('rellen', 'saltad', 'arroz', 'seco', 'ceviche', 'caldo', 'sopa', 'chupe', 'aguadito', 'tallarin', 'guiso', 'estofado', 'picante', 'cau cau', 'locro', 'adobo', 'pachamanca', 'juane', 'menestra', 'olluquito', 'carapulcra', 'chaufa', 'causa', 'ensalada', 'dieta', 'plato')) return 'plato';
+  return '';
+}
 function openNewFood() {
   sheet(`
     <h2 style="font-size:22px">Crear alimento</h2>
     <p class="sub" style="margin:6px 0 0">Copia los datos de la etiqueta nutricional o de tu receta.</p>
     <div class="field"><label for="nf-name">Nombre</label><input class="input" id="nf-name" placeholder="Ej.: Yogur Gloria fresa"></div>
     <div class="grid2">
-      <div class="field"><label for="nf-por">Porción</label><input class="input" id="nf-por" placeholder="1 vaso"></div>
-      <div class="field"><label for="nf-g">Gramos de la porción</label><input class="input" id="nf-g" type="text" inputmode="decimal" placeholder="200"></div>
+      <div class="field"><label for="nf-por">Se sirve en</label><select class="input" id="nf-por">${UNITS.map(([u, g]) => `<option value="${u}" data-g="${g}">${u[0].toUpperCase() + u.slice(1)}</option>`).join('')}</select></div>
+      <div class="field"><label for="nf-g">Gramos aprox.</label><input class="input" id="nf-g" type="text" inputmode="decimal" value="${UNITS[0][1]}"></div>
     </div>
-    <p class="lab" style="margin:16px 0 0">Por esa porción:</p>
+    <p class="lab" style="margin:16px 0 0" id="nf-lab">Por 1 plato:</p>
     <div class="grid2">
       <div class="field"><label for="nf-k">Calorías</label><input class="input" id="nf-k" type="text" inputmode="decimal"></div>
       <div class="field"><label for="nf-p">Proteína (g)</label><input class="input" id="nf-p" type="text" inputmode="decimal"></div>
@@ -514,12 +571,17 @@ function openNewFood() {
     </div>
     <button class="btn btn-main wide" id="nf-save" style="margin-top:18px">Guardar alimento</button>`,
   () => {
+    let touched = false;
+    const setUnit = (u) => { const o = [...$('#nf-por').options].find((x) => x.value === u); if (!o) return; $('#nf-por').value = u; if (!touched) $('#nf-g').value = o.dataset.g; $('#nf-lab').textContent = 'Por 1 ' + u + ':'; };
+    $('#nf-name').oninput = (e) => { const u = guessUnit(e.target.value); if (u && !$('#nf-por').dataset.manual) setUnit(u); };
+    $('#nf-por').onchange = (e) => { e.target.dataset.manual = '1'; touched = false; setUnit(e.target.value); };
+    $('#nf-g').oninput = () => { touched = true; };
     $('#nf-save').onclick = () => {
       const v = (id) => num($('#' + id).value);
       const name = $('#nf-name').value.trim(), g = v('nf-g'), k = v('nf-k');
       if (!name || !(g > 0) || !(k >= 0)) { toast('Completa nombre, gramos y calorías'); return; }
       const per = (x) => r1((x || 0) / g * 100);
-      const f = { id: 'mio-' + uid(), name, cat: 'mio', mine: true, kcal: per(k), p: per(v('nf-p')), c: per(v('nf-c')), f: per(v('nf-f')), portions: [{ label: $('#nf-por').value.trim() || g + ' g', g }] };
+      const f = { id: 'mio-' + uid(), name, cat: 'mio', mine: true, kcal: per(k), p: per(v('nf-p')), c: per(v('nf-c')), f: per(v('nf-f')), portions: [{ label: '1 ' + $('#nf-por').value, g }] };
       S.custom.unshift(f); save(); closeSheet(); openFood(f.id);
     };
   });
