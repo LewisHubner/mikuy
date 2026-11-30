@@ -12,6 +12,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://world.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#F6E7C1;--ink:#2E1F14;--muted:#745E48;--card:#FFFFFF;--soft:#FCEFD6;--line:#EAD7B4;
@@ -1187,14 +1189,15 @@ function openScanner() {
     try {
       const fmts = await BarcodeDetector.getSupportedFormats();
       const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'].filter((x) => fmts.includes(x)) });
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
+      try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if ((cap.focusMode || []).includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
       const v = $('#scanv'); v.srcObject = stream; await v.play();
       let on = true, t;
       scanStop = () => { on = false; clearTimeout(t); stream.getTracks().forEach((x) => x.stop()); };
       const tick = async () => {
         if (!on) return;
         try { const r = await det.detect(v); if (r.length) { const c = r[0].rawValue; if (navigator.vibrate) navigator.vibrate(60); closeSheet(); lookupBarcode(c); return; } } catch (e) {}
-        t = setTimeout(tick, 250);
+        t = setTimeout(tick, 120);
       };
       tick();
     } catch (e) { const m = $('#scanmsg'); if (m) m.textContent = 'No pude abrir la cámara. Escribe el número o usa la foto de la etiqueta.'; }
@@ -1207,7 +1210,9 @@ async function lookupBarcode(code) {
   busy('Buscando el producto…');
   try {
     if (!navigator.onLine) throw new Error('offline');
-    const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size');
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 7000);
+    setTimeout(() => setBusy('La base mundial está lenta, un momento…'), 3000);
+    const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity', { signal: ctl.signal }).finally(() => clearTimeout(to));
     const j = r.ok ? await r.json() : {};
     const p = j.product, n = p && p.nutriments;
     const kcal = n && (n['energy-kcal_100g'] != null ? +n['energy-kcal_100g'] : n['energy_100g'] != null ? +n['energy_100g'] / 4.184 : NaN);
@@ -1218,12 +1223,12 @@ async function lookupBarcode(code) {
       portions: (sq > 0 ? [{ label: '1 porción', g: r1(sq) }] : []).concat([{ label: '100 g', g: 100 }]) };
     S.custom = [f].concat(S.custom.filter((x) => x.id !== f.id)); save();
     closeSheet(); openFood(f.id);
-  } catch (e) { closeSheet(); if (e.message === 'offline') toast('Necesitas internet para buscar el producto'); else notFound(code); }
+  } catch (e) { closeSheet(); if (e.message === 'offline') toast('Necesitas internet para buscar el producto'); else notFound(code, e.name === 'AbortError'); }
 }
 
-function notFound(code) {
-  sheet(`<h2 style="font-size:22px">No encontré ese producto</h2>
-    <p style="margin:8px 0 0">Muchos productos peruanos aún no están en la base mundial. Toma una foto de su <b>tabla nutricional</b> y la leo por ti.</p>
+function notFound(code, slow) {
+  sheet(`<h2 style="font-size:22px">${slow ? 'La búsqueda tardó demasiado' : 'No encontré ese producto'}</h2>
+    <p style="margin:8px 0 0">${slow ? 'La base mundial de productos está respondiendo lento.' : 'Muchos productos peruanos aún no están en la base mundial.'} Toma una foto de su <b>tabla nutricional</b> y la leo por ti.</p>
     <label class="btn btn-main wide" style="margin-top:16px;cursor:pointer">Foto de la tabla nutricional<input type="file" accept="image/*" capture="environment" id="lbl2" hidden></label>
     <button class="btn btn-soft wide" id="manual" style="margin-top:10px">Escribir los datos yo</button>`,
   () => { $('#lbl2').onchange = (e) => { const f = e.target.files[0]; if (f) readLabel(f, code); }; $('#manual').onclick = () => { closeSheet(); openNewFood(); }; });
